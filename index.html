@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SBI ATM Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="rig">
+  <div class="brandbar"><span class="dot"></span> SBI FINANCIAL &mdash; SELF-SERVICE TERMINAL</div>
+
+  <div class="machine">
+    <div class="top-plate">
+      <div class="wordmark">SBI<span>ATM</span></div>
+      <div class="status-led"></div>
+    </div>
+
+    <div class="card-slot-wrap">
+      <div class="card-slot" id="cardSlot">
+        <div class="card-graphic"></div>
+      </div>
+    </div>
+
+    <div class="screen-frame">
+      <div class="screen" id="screen">
+
+        <!-- WELCOME -->
+        <div class="view welcome" id="view-welcome">
+          <div class="icon">&#9209;</div>
+          <h1>Welcome</h1>
+          <p class="sub">Insert your card to begin your session.</p>
+          <button class="btn btn-primary" id="btnInsertCard" style="margin-top:14px;">Insert Card</button>
+        </div>
+
+        <!-- PIN ENTRY -->
+        <div class="view hidden" id="view-pin">
+          <h1>Enter PIN</h1>
+          <p class="sub">Please enter your 4-digit PIN.</p>
+          <div class="pin-dots" id="pinDots">
+            <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+          </div>
+          <div class="err-msg" id="pinErr"></div>
+          <div class="keypad" id="pinKeypad"></div>
+        </div>
+
+        <!-- MAIN MENU -->
+        <div class="view hidden" id="view-menu">
+          <h1>Main Menu</h1>
+          <p class="sub">Select a transaction.</p>
+          <div class="menu-list">
+            <div class="menu-item" data-nav="balance"><span class="tag">01</span> Check Balance</div>
+            <div class="menu-item" data-nav="withdraw"><span class="tag">02</span> Withdraw Cash</div>
+            <div class="menu-item" data-nav="deposit"><span class="tag">03</span> Deposit Cash</div>
+            <div class="menu-item" data-nav="statement"><span class="tag">04</span> Mini Statement</div>
+            <div class="menu-item" data-nav="changepin"><span class="tag">05</span> Change PIN</div>
+          </div>
+          <div class="btn-stack">
+            <button class="btn btn-danger" id="btnExitSession">Eject Card &amp; Exit</button>
+          </div>
+        </div>
+
+        <!-- BALANCE -->
+        <div class="view hidden" id="view-balance">
+          <h1>Account Balance</h1>
+          <p class="sub">Checking account summary.</p>
+          <div class="balance-card">
+            <div class="label">Available Balance</div>
+            <div class="amount" id="balAmount">₹0.00</div>
+            <div class="acct">ACCT •••• 4471</div>
+          </div>
+          <div class="btn-stack">
+            <button class="btn btn-ghost btn-block" data-back="menu">Back to Menu</button>
+          </div>
+        </div>
+
+        <!-- WITHDRAW -->
+        <div class="view hidden" id="view-withdraw">
+          <h1>Withdraw Cash</h1>
+          <p class="sub">Choose a quick amount or enter a custom amount.</p>
+          <div class="amount-grid" id="quickAmounts">
+            <button class="amount-btn" data-amt="500">₹500</button>
+            <button class="amount-btn" data-amt="1000">₹1,000</button>
+            <button class="amount-btn" data-amt="2000">₹2,000</button>
+            <button class="amount-btn" data-amt="3000">₹3,000</button>
+            <button class="amount-btn" data-amt="5000">₹5,000</button>
+            <button class="amount-btn" data-amt="custom">Custom&hellip;</button>
+          </div>
+          <div class="field placeholder" id="withdrawField">Select an amount</div>
+          <div class="err-msg" id="withdrawErr"></div>
+          <div class="btn-stack">
+            <button class="btn btn-primary btn-block" id="btnConfirmWithdraw" disabled>Withdraw</button>
+            <button class="btn btn-ghost btn-block" data-back="menu">Cancel</button>
+          </div>
+        </div>
+
+        <!-- WITHDRAW CUSTOM KEYPAD -->
+        <div class="view hidden" id="view-withdraw-custom">
+          <h1>Enter Amount</h1>
+          <p class="sub">Whole rupees only, in multiples of ₹100.</p>
+          <div class="field" id="customAmountField">₹0</div>
+          <div class="err-msg" id="customAmountErr"></div>
+          <div class="keypad" id="customKeypad"></div>
+        </div>
+
+        <!-- WITHDRAW SUCCESS -->
+        <div class="view hidden" id="view-withdraw-done">
+          <h1>Dispensing Cash&hellip;</h1>
+          <p class="sub" id="withdrawDoneMsg">Please take your cash from the tray below.</p>
+          <div class="field" id="noteBreakdown" style="font-size:12.5px; line-height:1.7;"></div>
+          <div class="btn-stack">
+            <button class="btn btn-primary btn-block" data-back="menu">Done</button>
+          </div>
+        </div>
+
+        <!-- DEPOSIT -->
+        <div class="view hidden" id="view-deposit">
+          <h1>Deposit Cash</h1>
+          <p class="sub">Enter the amount you'd like to deposit.</p>
+          <div class="field" id="depositField">₹0</div>
+          <div class="err-msg" id="depositErr"></div>
+          <div class="keypad" id="depositKeypad"></div>
+        </div>
+
+        <!-- DEPOSIT DONE -->
+        <div class="view hidden" id="view-deposit-done">
+          <h1>Deposit Accepted</h1>
+          <p class="sub" id="depositDoneMsg"></p>
+          <div class="btn-stack">
+            <button class="btn btn-primary btn-block" data-back="menu">Done</button>
+          </div>
+        </div>
+
+        <!-- STATEMENT -->
+        <div class="view hidden" id="view-statement">
+          <h1>Mini Statement</h1>
+          <p class="sub">Your last 5 transactions.</p>
+          <div class="stmt-list" id="stmtList"></div>
+          <div class="btn-stack">
+            <button class="btn btn-ghost btn-block" data-back="menu">Back to Menu</button>
+          </div>
+        </div>
+
+        <!-- CHANGE PIN: current -->
+        <div class="view hidden" id="view-changepin-current">
+          <h1>Change PIN</h1>
+          <p class="sub">Enter your current PIN.</p>
+          <div class="pin-dots" id="cpCurrentDots">
+            <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+          </div>
+          <div class="err-msg" id="cpCurrentErr"></div>
+          <div class="keypad" id="cpCurrentKeypad"></div>
+        </div>
+
+        <!-- CHANGE PIN: new -->
+        <div class="view hidden" id="view-changepin-new">
+          <h1>Choose New PIN</h1>
+          <p class="sub">Enter a new 4-digit PIN.</p>
+          <div class="pin-dots" id="cpNewDots">
+            <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+          </div>
+          <div class="err-msg" id="cpNewErr"></div>
+          <div class="keypad" id="cpNewKeypad"></div>
+        </div>
+
+        <!-- CHANGE PIN: confirm -->
+        <div class="view hidden" id="view-changepin-confirm">
+          <h1>Confirm New PIN</h1>
+          <p class="sub">Enter the new PIN again to confirm.</p>
+          <div class="pin-dots" id="cpConfirmDots">
+            <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+          </div>
+          <div class="err-msg" id="cpConfirmErr"></div>
+          <div class="keypad" id="cpConfirmKeypad"></div>
+        </div>
+
+        <!-- CHANGE PIN DONE -->
+        <div class="view hidden" id="view-changepin-done">
+          <h1>PIN Updated</h1>
+          <p class="sub">Your PIN has been changed successfully. Use it next time you insert your card.</p>
+          <div class="btn-stack">
+            <button class="btn btn-primary btn-block" data-back="menu">Done</button>
+          </div>
+        </div>
+
+        <!-- EXIT / THANK YOU -->
+        <div class="view hidden welcome" id="view-exit">
+          <div class="icon">&#10003;</div>
+          <h1>Thank You</h1>
+          <p class="sub">Your card has been ejected. Have a great day.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="dispenser-wrap">
+      <div class="dispenser" id="dispenser">
+        <div class="cash">
+          <div class="note"></div><div class="note"></div><div class="note"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
